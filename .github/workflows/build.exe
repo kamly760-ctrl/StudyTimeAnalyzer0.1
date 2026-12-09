@@ -1,0 +1,40 @@
+name: StudyTimeAnalyzer EXE Builder
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build EXE
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name StudyTimeAnalyzer --icon icon.ico --version-file version.txt --add-data "Tajawal-Bold.ttf;." --add-data "Tajawal-ExtraBold.ttf;." --add-data "Tajawal-Medium.ttf;." --add-data "Tajawal-Regular.ttf;." --add-data "Montserrat-Bold.ttf;." --add-data "Montserrat-ExtraBold.ttf;." --add-data "Montserrat-Medium.ttf;." --add-data "Montserrat-Regular.ttf;." --add-data "icon.png;." main.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: StudyTimeAnalyzer-Windows
+          path: dist/StudyTimeAnalyzer.exe
+          if-no-files-found: error
